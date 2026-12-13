@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+schema_version: 1
+
+context:
+  name: duckdb-server
+  version: "0.35.1"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/d/duckdb-server/duckdb_server-${{ version }}.tar.gz
+  sha256: b72de47c3680cdda3c892c688d61610a42d68b558457cb35d137a7831d5d0db7
+build:
+  number: 0
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  python:
+    entry_points:
+      - duckdb-server = pkg.__main__:serve
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - hatchling
+    - pip
+  run:
+    - python >=${{ python_min }}
+    - duckdb >=2.0.0
+    - msgspec
+    - platformdirs >=4.11.14
+    - pyarrow
+    - starlette >=1.7.0
+    - uvicorn >=0.54.0
+    - zttp >=0.0.35
+
+tests:
+  - python:
+      imports:
+        - duckdb
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+about:
+  summary: A DuckDB server for Mosaic
+  license: BSD-3-Clause
+  license_file: LICENSE
+  homepage: https://github.com/uwdata/mosaic/tree/main/packages/duckdb-server
+
+extra:
+  recipe-maintainers:
+    - rxm7706
